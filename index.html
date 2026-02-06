@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for Inter font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #0f4c75 0%, #3282b8 100%);
+            color: white;
+            padding: 25px 0;
+            margin-bottom: 40px;
+            box-shadow: 0 6px 20px rgba(15, 76, 117, 0.15);
+            border-bottom: 4px solid #bbdef0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                rgba(255,255,255,0.1) 0%, 
+                rgba(255,255,255,0.3) 50%, 
+                rgba(255,255,255,0.1) 100%);
+            animation: wave 8s ease-in-out infinite;
+        }
+        
+        @keyframes wave {
+            0%, 100% { transform: translateX(-100%); }
+            50% { transform: translateX(100%); }
+        }
+        
+        .header h1 {
+            font-weight: 800;
+            font-size: 2.5rem;
+            letter-spacing: -0.5px;
+            position: relative;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header h1 i {
+            color: #ffd166;
+            margin-right: 15px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .action-buttons {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(50, 130, 184, 0.1);
+            border: 1px solid rgba(50, 130, 184, 0.1);
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #3282b8 0%, #0f4c75 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            flex: 1;
+            max-width: 200px;
+            box-shadow: 0 4px 15px rgba(15, 76, 117, 0.2);
+        }
+        
+        .stat-card i {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: #ffd166;
+        }
+        
+        .stat-card h4 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .student-photo {
+            width: 55px;
+            height: 55px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 3px solid white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+        
+        .student-photo:hover {
+            transform: scale(1.15) rotate(5deg);
+            box-shadow: 0 6px 20px rgba(50, 130, 184, 0.3);
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 12px 40px rgba(15, 76, 117, 0.1);
+            overflow: hidden;
+            margin-bottom: 50px;
+            border: 1px solid rgba(50, 130, 184, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .table thead {
+            background: linear-gradient(135deg, #1b262c 0%, #0f4c75 100%);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .table thead th {
+            color: white;
+            font-weight: 600;
+            padding: 20px 15px;
+            border: none;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 3px solid #3282b8;
+        }
+        
+        .table tbody tr {
+            transition: all 0.3s ease;
+            border-bottom: 1px solid rgba(50, 130, 184, 0.08);
+        }
+        
+        .table tbody tr:hover {
+            background: linear-gradient(90deg, rgba(50, 130, 184, 0.05) 0%, rgba(50, 130, 184, 0.1) 100%);
+            transform: translateX(8px);
+        }
+        
+        .table tbody td {
+            padding: 18px 15px;
+            vertical-align: middle;
+            border: none;
+            font-weight: 500;
+            color: #1b262c;
+            position: relative;
+        }
+        
+        .table tbody td:first-child::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 60%;
+            background: linear-gradient(180deg, #3282b8 0%, #0f4c75 100%);
+            border-radius: 0 4px 4px 0;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .table tbody tr:hover td:first-child::before {
+            opacity: 1;
+        }
+        
+        .action-buttons-container {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .action-btn {
+            padding: 8px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            min-width: 100px;
+            justify-content: center;
+        }
+        
+        .edit-btn {
+            background: linear-gradient(135deg, #06d6a0 0%, #04a777 100%);
+            color: white !important;
+            box-shadow: 0 4px 15px rgba(6, 214, 160, 0.2);
+        }
+        
+        .edit-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(6, 214, 160, 0.3);
+        }
+        
+        .delete-btn {
+            background: linear-gradient(135deg, #ef476f 0%, #d43a5c 100%);
+            color: white !important;
+            box-shadow: 0 4px 15px rgba(239, 71, 111, 0.2);
+        }
+        
+        .delete-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(239, 71, 111, 0.3);
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, #0f4c75 0%, #3282b8 100%);
+            color: white;
+            padding: 25px 30px;
+            border-bottom: none;
+        }
+        
+        .modal-title {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        .modal-content {
+            border-radius: 20px;
+            overflow: hidden;
+            border: none;
+            box-shadow: 0 25px 50px rgba(15, 76, 117, 0.15);
+        }
+        
+        .modal-body {
+            padding: 30px;
+        }
+        
+        .form-control, .form-select {
+            padding: 14px 18px;
+            border: 2px solid #e0e6ed;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #3282b8;
+            box-shadow: 0 0 0 4px rgba(50, 130, 184, 0.15);
+            background: white;
+            transform: translateY(-2px);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #1b262c;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+        
+        .team-member {
+            text-align: center;
+            padding: 25px;
+            border-radius: 18px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-bottom: 20px;
+            background: white;
+            box-shadow: 0 10px 30px rgba(15, 76, 117, 0.08);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .team-member::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #0f4c75 0%, #3282b8 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .team-member:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(15, 76, 117, 0.15);
+            border-color: #3282b8;
+        }
+        
+        .team-member:hover::before {
+            opacity: 1;
+        }
+        
+        .team-avatar {
+            width: 140px;
+            height: 160px;
+            object-fit: cover;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            border: 3px solid #3282b8;
+            box-shadow: 0 8px 25px rgba(50, 130, 184, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .team-member:hover .team-avatar {
+            transform: scale(1.05);
+            box-shadow: 0 12px 35px rgba(50, 130, 184, 0.3);
+        }
+        
+        .team-member h5 {
+            font-weight: 700;
+            color: #1b262c;
+            font-size: 1.2rem;
+            margin-top: 10px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #64748b;
+        }
+        
+        .empty-state i {
+            font-size: 72px;
+            margin-bottom: 25px;
+            color: #cbd5e1;
+            opacity: 0.5;
+        }
+        
+        .empty-state h4 {
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #1b262c;
+            font-size: 1.8rem;
+        }
+        
+        .empty-state p {
+            font-size: 1.1rem;
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .required::after {
+            content: " *";
+            color: #ef476f;
+            font-weight: bold;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 60px;
+            font-size: 17px;
+            color: #64748b;
+        }
+        
+        .alert-container {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 9999;
+            min-width: 350px;
+        }
+        
+        .alert {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 20px 25px;
+            font-weight: 500;
+        }
+        
+        .btn-close-white {
+            filter: brightness(0) invert(1);
+            opacity: 0.8;
+        }
+        
+        .btn-close-white:hover {
+            opacity: 1;
+        }
+        
+        .validation-error {
+            color: #ef476f;
+            font-size: 0.85rem;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+        
+        .id-cell {
+            font-weight: 700;
+            color: #0f4c75;
+            background: linear-gradient(135deg, rgba(50, 130, 184, 0.1) 0%, rgba(15, 76, 117, 0.05) 100%);
+            padding: 10px 16px;
+            border-radius: 10px;
+            display: inline-block;
+            min-width: 80px;
+            text-align: center;
+        }
+        
+        .btn {
+            padding: 14px 28px;
+            border-radius: 14px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            font-size: 16px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3282b8 0%, #0f4c75 100%);
+            color: white;
+            box-shadow: 0 6px 20px rgba(50, 130, 184, 0.25);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 12px 30px rgba(50, 130, 184, 0.35);
+        }
+        
+        .btn-lg {
+            padding: 16px 32px;
+            font-size: 17px;
+            border-radius: 16px;
+        }
+        
+        .btn-outline-primary {
+            border: 2px solid #3282b8;
+            color: #3282b8;
+            background: transparent;
+            font-weight: 600;
+        }
+        
+        .btn-outline-primary:hover {
+            background: linear-gradient(135deg, #3282b8 0%, #0f4c75 100%);
+            color: white;
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 12px 30px rgba(50, 130, 184, 0.25);
+        }
+        
+        .badge {
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            font-size: 1rem;
+        }
+        
+        .photo-preview-container {
+            width: 100%;
+            min-height: 180px;
+            background: #f8fafc;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-top: 15px;
+            border: 2px dashed #3282b8;
+            padding: 20px;
+        }
+        
+        .floating-action-btn {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #06d6a0 0%, #04a777 100%);
+            color: white;
+            border: none;
+            box-shadow: 0 10px 30px rgba(6, 214, 160, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            z-index: 1000;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .floating-action-btn:hover {
+            transform: scale(1.15) rotate(180deg);
+            box-shadow: 0 15px 40px rgba(6, 214, 160, 0.4);
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 5px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #3282b8 0%, #0f4c75 100%);
+            border-radius: 5px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #0f4c75 0%, #1b262c 100%);
+        }
+        
+        /* Animation for table rows */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        #studentTableBody tr {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                padding: 20px;
+            }
+            
+            .stat-card {
+                max-width: 100%;
+                width: 100%;
+            }
+            
+            .table thead th {
+                padding: 15px 10px;
+                font-size: 0.8em;
+            }
+            
+            .table tbody td {
+                padding: 15px 10px;
+            }
+            
+            .action-btn {
+                padding: 6px 12px;
+                min-width: auto;
+                font-size: 12px;
+            }
+            
+            .team-member {
+                padding: 20px;
+            }
+            
+            .floating-action-btn {
+                bottom: 20px;
+                right: 20px;
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+        }
+        
+        /* Status indicators */
+        .status-active {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #06d6a0 0%, #04a777 100%);
+            margin-right: 8px;
+        }
+        
+        .status-inactive {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ef476f 0%, #d43a5c 100%);
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1><i class="fas fa-user-graduate"></i>Student Management System</h1>
+                    <p class="lead mb-0 mt-2 opacity-90" style="font-size: 1.1rem;">Manage student information efficiently and securely</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <span id="studentCount" class="badge">Loading...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Action Buttons with Stats -->
+        <div class="action-buttons">
+            <div class="d-flex gap-3 align-items-center">
+                <button type="button" class="btn btn-primary btn-lg" id="addStudentBtn">
+                    <i class="fas fa-user-plus me-2"></i> Add New Student
+                </button>
+                <button type="button" class="btn btn-outline-primary btn-lg" data-bs-toggle="modal" data-bs-target="#teamModal">
+                    <i class="fas fa-users me-2"></i> Our Team
+                </button>
+            </div>
+            
+            <div class="stat-card">
+                <i class="fas fa-user-graduate"></i>
+                <h4 id="studentCountStat">0</h4>
+                <p>Total Students</p>
+            </div>
+        </div>
+        
+        <!-- Students Table -->
+        <div class="table-container">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-id-card me-2"></i>ID</th>
+                            <th><i class="fas fa-user me-2"></i>Name</th>
+                            <th><i class="fas fa-venus-mars me-2"></i>Gender</th>
+                            <th><i class="fas fa-birthday-cake me-2"></i>Date of Birth</th>
+                            <th><i class="fas fa-map-marker-alt me-2"></i>Place of Birth</th>
+                            <th><i class="fas fa-phone me-2"></i>Phone</th>
+                            <th><i class="fas fa-graduation-cap me-2"></i>Major</th>
+                            <th><i class="fas fa-camera me-2"></i>Photo</th>
+                            <th><i class="fas fa-cogs me-2"></i>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTableBody">
+                        <!-- Data will be loaded here -->
+                        <tr id="loadingRow">
+                            <td colspan="9" class="loading">
+                                <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-3">Loading student data...</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Student Modal (Add/Edit) -->
+    <div class="modal fade" id="studentModal" tabindex="-1" aria-labelledby="studentModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="studentModalLabel">Add New Student</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="studentForm">
+                    <div class="modal-body">
+                        <input type="hidden" id="studentId" name="id">
+                        <input type="hidden" id="currentPhoto" name="current_photo" value="">
+                        
+                        <div class="row">
+                            <!-- ID Field -->
+                            <div class="col-md-6 mb-4">
+                                <label for="custom_id" class="form-label required">
+                                    <i class="fas fa-id-card me-2"></i>Student ID
+                                </label>
+                                <input type="number" class="form-control" id="custom_id" name="custom_id" required 
+                                       min="1" oninput="checkDuplicateId(this.value)">
+                                <div class="invalid-feedback" id="idFeedback">Please enter a unique student ID.</div>
+                                <div class="valid-feedback">✓ ID is available</div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-4">
+                                <label for="name" class="form-label required">
+                                    <i class="fas fa-user me-2"></i>Full Name
+                                </label>
+                                <input type="text" class="form-control" id="name" name="name" required>
+                                <div class="invalid-feedback">Please enter student's name.</div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-4">
+                                <label for="sex" class="form-label required">
+                                    <i class="fas fa-venus-mars me-2"></i>Gender
+                                </label>
+                                <select class="form-select" id="sex" name="sex" required>
+                                    <option value="">Select Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                                <div class="invalid-feedback">Please select gender.</div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-4">
+                                <label for="date_of_birth" class="form-label required">
+                                    <i class="fas fa-birthday-cake me-2"></i>Date of Birth
+                                </label>
+                                <input type="date" class="form-control" id="date_of_birth" name="date_of_birth" required>
+                                <div class="invalid-feedback">Please select date of birth.</div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-4">
+                                <label for="place_of_birth" class="form-label required">
+                                    <i class="fas fa-map-marker-alt me-2"></i>Place of Birth
+                                </label>
+                                <input type="text" class="form-control" id="place_of_birth" name="place_of_birth" required>
+                                <div class="invalid-feedback">Please enter place of birth.</div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-4">
+                                <label for="phone" class="form-label required">
+                                    <i class="fas fa-phone me-2"></i>Phone Number
+                                </label>
+                                <input type="tel" class="form-control" id="phone" name="phone" required>
+                                <div class="invalid-feedback">Please enter phone number.</div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-4">
+                                <label for="major" class="form-label required">
+                                    <i class="fas fa-graduation-cap me-2"></i>Major
+                                </label>
+                                <input type="text" class="form-control" id="major" name="major" required>
+                                <div class="invalid-feedback">Please enter major.</div>
+                            </div>
+                            
+                            <div class="col-md-12 mb-4">
+                                <label for="photo" class="form-label">
+                                    <i class="fas fa-camera me-2"></i>Profile Photo
+                                </label>
+                                <input type="file" class="form-control" id="photo" name="photo" accept="image/*">
+                                <div class="form-text mt-2">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Upload a profile picture (JPEG, PNG, JPG). Max size: 2MB.
+                                </div>
+                                <div id="photoPreview" class="photo-preview-container mt-3"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="saveStudentBtn">
+                            <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                            <i class="fas fa-save me-2"></i>
+                            <span id="saveButtonText">Save Student</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Team Modal -->
+    <div class="modal fade" id="teamModal" tabindex="-1" aria-labelledby="teamModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="teamModalLabel">Our Development Team</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 col-lg-3">
+                            <div class="team-member">
+                                <img src="Layer 1 copy.jpg2.jpg" alt="Noeun chamnan" class="team-avatar">
+                                <h5>Noeun Chamnan</h5>
+                                <p class="text-muted mb-0">Graphic Designer</p>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 col-lg-3">
+                            <div class="team-member">
+                                <img src="photo_2026-02-06_21-20-08.jpg" alt="Thy Mengei" class="team-avatar">
+                                <h5>Thy Mengei</h5>
+                                <p class="text-muted mb-0">Backend Developer</p>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 col-lg-3">
+                            <div class="team-member">
+                                <img src="photo_2026-02-06_21-28-47.jpg" alt="Boeun Paravith" class="team-avatar">
+                                <h5>Voeun Paravith</h5>
+                                <p class="text-muted mb-0">Database Administrator</p>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 col-lg-3">
+                            <div class="team-member">
+                                <img src="photo_2026-02-06_21-38-50.jpg" alt="Yoeun Bunyean" class="team-avatar">
+                                <h5>Yoeun bunyean</h5>
+                                <p class="text-muted mb-0">UI/UX Designer</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="deleteModalLabel">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Confirm Deletion
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-trash-alt fa-3x text-danger mb-3"></i>
+                        <h4>Are you sure?</h4>
+                    </div>
+                    <p>You are about to delete student: <strong id="deleteStudentName" class="text-danger"></strong></p>
+                    <p class="text-muted"><small>This action cannot be undone. All student information will be permanently removed.</small></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+                        <i class="fas fa-trash-alt me-2"></i>Delete Student
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button class="floating-action-btn" id="addStudentFloatBtn">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <!-- Alert Container -->
+    <div class="alert-container"></div>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            let currentStudentId = null;
+            let currentPhotoUrl = '';
+            const baseUrl = 'https://digitalteach.net/api/';
+            
+            // Initialize the page
+            loadStudents();
+            
+            // Update student count in stat card
+            function updateStudentCount(count) {
+                $('#studentCount').html(`<i class="fas fa-users me-2"></i> ${count} Students`);
+                $('#studentCountStat').text(count);
+            }
+            
+            // Check if ID is duplicate
+            function checkDuplicateId(id) {
+                const input = $('#custom_id');
+                const feedback = $('#idFeedback');
+                
+                // Check if editing existing student
+                const isEdit = $('#studentId').val() !== '';
+                if (isEdit) return;
+                
+                // Check if ID already exists in table
+                const existingIds = getExistingIds();
+                const isDuplicate = existingIds.includes(parseInt(id));
+                
+                if (isDuplicate) {
+                    input.addClass('is-invalid');
+                    input.removeClass('is-valid');
+                    feedback.text('This ID already exists. Please choose a different ID.');
+                    return false;
+                } else {
+                    input.removeClass('is-invalid');
+                    input.addClass('is-valid');
+                    return true;
+                }
+            }
+            
+            // Get all existing IDs
+            function getExistingIds() {
+                const existingIds = [];
+                $('#studentTableBody tr[id^="studentRow_"]').each(function() {
+                    const id = parseInt($(this).find('td:eq(0)').text());
+                    existingIds.push(id);
+                });
+                return existingIds;
+            }
+            
+            // Load all students from API and localStorage
+            function loadStudents() {
+                $.ajax({
+                    url: baseUrl,
+                    method: 'GET',
+                    dataType: 'json',
+                    success: function(apiStudents) {
+                        $('#loadingRow').remove();
+                        
+                        // Load students from localStorage
+                        const localStudents = loadFromLocalStorage();
+                        
+                        // Combine API and local students (local students override API if same ID)
+                        const allStudents = combineStudents(apiStudents, localStudents);
+                        
+                        if (allStudents.length > 0) {
+                            $('#studentTableBody').empty();
+                            
+                            // Sort by ID (newest first for local students)
+                            allStudents.sort((a, b) => b.id - a.id);
+                            
+                            $.each(allStudents, function(index, student) {
+                                addStudentRow(student);
+                            });
+                            
+                            updateStudentCount(allStudents.length);
+                        } else {
+                            showEmptyState();
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error loading students:', error);
+                        // Try to load from localStorage only
+                        const localStudents = loadFromLocalStorage();
+                        
+                        if (localStudents.length > 0) {
+                            $('#loadingRow').remove();
+                            $('#studentTableBody').empty();
+                            
+                            localStudents.sort((a, b) => b.id - a.id);
+                            
+                            $.each(localStudents, function(index, student) {
+                                addStudentRow(student);
+                            });
+                            
+                            updateStudentCount(localStudents.length);
+                        } else {
+                            $('#loadingRow').html(`
+                                <td colspan="9" class="text-center text-danger py-5">
+                                    <i class="fas fa-exclamation-triangle fa-3x mb-3"></i>
+                                    <h4>Connection Error</h4>
+                                    <p class="mb-4">${error || 'Unable to connect to server. Please try again later.'}</p>
+                                    <button class="btn btn-primary mt-2" onclick="location.reload()">
+                                        <i class="fas fa-redo-alt me-2"></i> Retry Connection
+                                    </button>
+                                </td>
+                            `);
+                        }
+                    }
+                });
+            }
+            
+            // Load students from localStorage
+            function loadFromLocalStorage() {
+                const stored = localStorage.getItem('localStudents');
+                return stored ? JSON.parse(stored) : [];
+            }
+            
+            // Save students to localStorage
+            function saveToLocalStorage(students) {
+                localStorage.setItem('localStudents', JSON.stringify(students));
+            }
+            
+            // Combine API and local students
+            function combineStudents(apiStudents, localStudents) {
+                const combined = [...apiStudents];
+                const apiIds = apiStudents.map(s => s.id);
+                
+                localStudents.forEach(localStudent => {
+                    // Check if local student ID exists in API
+                    const apiIndex = combined.findIndex(s => s.id === localStudent.id);
+                    if (apiIndex !== -1) {
+                        // Replace API student with local student (local overrides)
+                        combined[apiIndex] = localStudent;
+                    } else {
+                        // Add local student
+                        combined.push(localStudent);
+                    }
+                });
+                
+                return combined;
+            }
+            
+            // Add student row to table (at the top)
+            function addStudentRow(student) {
+                const row = `
+                    <tr id="studentRow_${student.id}">
+                        <td><span class="id-cell">${student.id}</span></td>
+                        <td><strong>${student.name}</strong></td>
+                        <td>
+                            <span class="badge ${student.sex === 'Male' ? 'bg-primary' : 'bg-pink'} bg-opacity-10 text-${student.sex === 'Male' ? 'primary' : 'pink'}">
+                                ${student.sex}
+                            </span>
+                        </td>
+                        <td>${student.date_of_birth}</td>
+                        <td>${student.place_of_birth}</td>
+                        <td><i class="fas fa-phone text-success me-2"></i>${student.phone}</td>
+                        <td><span class="badge bg-secondary bg-opacity-10 text-secondary">${student.major}</span></td>
+                        <td>
+                            ${student.photo ? 
+                                `<img src="${student.photo.startsWith('data:') ? student.photo : 'https://digitalteach.net/api/uploads/' + student.photo}" 
+                                      alt="${student.name}" class="student-photo">` : 
+                                `<div class="student-photo d-flex align-items-center justify-content-center">
+                                    <i class="fas fa-user text-muted fa-lg"></i>
+                                 </div>`
+                            }
+                        </td>
+                        <td>
+                            <div class="action-buttons-container">
+                                <button class="btn edit-btn action-btn" data-id="${student.id}">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="btn delete-btn action-btn" data-id="${student.id}" data-name="${student.name}">
+                                    <i class="fas fa-trash-alt"></i> Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                
+                // Add at the top of the table (after header)
+                $('#studentTableBody').prepend(row);
+            }
+            
+            // Show empty state
+            function showEmptyState() {
+                $('#studentTableBody').html(`
+                    <tr>
+                        <td colspan="9" class="empty-state">
+                            <i class="fas fa-user-graduate"></i>
+                            <h4 class="mt-4">No Students Found</h4>
+                            <p>Start by adding your first student using the "Add New Student" button above.</p>
+                            <button class="btn btn-primary btn-lg mt-3" id="addStudentBtnEmpty">
+                                <i class="fas fa-user-plus me-2"></i> Add First Student
+                            </button>
+                        </td>
+                    </tr>
+                `);
+                updateStudentCount(0);
+                
+                // Add click event to empty state button
+                $('#addStudentBtnEmpty').on('click', function() {
+                    resetForm();
+                    $('#studentModal').modal('show');
+                });
+            }
+            
+            // Reset form and modal
+            function resetForm() {
+                $('#studentForm')[0].reset();
+                $('#studentId').val('');
+                $('#custom_id').prop('disabled', false).removeClass('is-invalid is-valid');
+                $('#currentPhoto').val('');
+                $('#studentModalLabel').text('Add New Student');
+                $('#saveButtonText').text('Save Student');
+                $('#photoPreview').empty();
+                $('.form-control').removeClass('is-invalid');
+                currentPhotoUrl = '';
+            }
+            
+            // Add Student Button Click (both main and floating)
+            $('#addStudentBtn, #addStudentFloatBtn').on('click', function() {
+                resetForm();
+                $('#studentModal').modal('show');
+            });
+            
+            // Show form validation errors
+            function showValidationErrors(errors) {
+                $('.form-control').removeClass('is-invalid');
+                
+                if (errors) {
+                    $.each(errors, function(field, message) {
+                        const fieldElement = $(`#${field}`);
+                        if (fieldElement.length) {
+                            fieldElement.addClass('is-invalid');
+                            fieldElement.next('.invalid-feedback').text(message || 'This field is required');
+                        }
+                    });
+                }
+            }
+            
+            // Add/Edit Student Form Submission
+            $('#studentForm').on('submit', function(e) {
+                e.preventDefault();
+                
+                // Basic validation
+                let isValid = true;
+                $('.form-control:required').each(function() {
+                    if ($(this).val().trim() === '') {
+                        $(this).addClass('is-invalid');
+                        isValid = false;
+                    } else {
+                        $(this).removeClass('is-invalid');
+                    }
+                });
+                
+                // Check ID validation
+                const studentId = $('#custom_id').val();
+                if (!studentId || studentId < 1) {
+                    $('#custom_id').addClass('is-invalid');
+                    isValid = false;
+                }
+                
+                // Check for duplicate ID when adding new student
+                const isEdit = $('#studentId').val() !== '';
+                if (!isEdit && !checkDuplicateId(studentId)) {
+                    isValid = false;
+                }
+                
+                if (!isValid) {
+                    showAlert('warning', 'Please fill in all required fields correctly');
+                    return;
+                }
+                
+                const fileInput = $('#photo')[0];
+                const hasNewPhoto = fileInput.files && fileInput.files[0];
+                
+                // Show loading spinner
+                const saveBtn = $('#saveStudentBtn');
+                saveBtn.prop('disabled', true);
+                saveBtn.find('.spinner-border').removeClass('d-none');
+                
+                // Process the form
+                if (hasNewPhoto) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        processStudentForm(e.target.result);
+                    };
+                    reader.readAsDataURL(fileInput.files[0]);
+                } else {
+                    processStudentForm(currentPhotoUrl);
+                }
+            });
+            
+            // Process student form data
+            function processStudentForm(photoData) {
+                const studentId = parseInt($('#custom_id').val());
+                const isEdit = $('#studentId').val() !== '';
+                
+                const studentData = {
+                    id: studentId,
+                    name: $('#name').val().trim(),
+                    sex: $('#sex').val(),
+                    date_of_birth: $('#date_of_birth').val(),
+                    place_of_birth: $('#place_of_birth').val().trim(),
+                    phone: $('#phone').val().trim(),
+                    major: $('#major').val().trim(),
+                    photo: photoData || null
+                };
+                
+                if (isEdit) {
+                    // Update existing student
+                    updateStudentInTable(studentData);
+                    showAlert('success', 'Student information updated successfully!');
+                } else {
+                    // Add new student
+                    addNewStudentToTable(studentData);
+                    showAlert('success', 'New student added successfully!');
+                }
+                
+                // Save to localStorage
+                saveStudentToLocalStorage(studentData, isEdit);
+                
+                $('#studentModal').modal('hide');
+                $('#saveStudentBtn').prop('disabled', false).find('.spinner-border').addClass('d-none');
+            }
+            
+            // Update student in table
+            function updateStudentInTable(studentData) {
+                const row = $(`#studentRow_${studentData.id}`);
+                
+                if (row.length) {
+                    // Update existing row
+                    row.find('td:eq(0)').html(`<span class="id-cell">${studentData.id}</span>`);
+                    row.find('td:eq(1)').html(`<strong>${studentData.name}</strong>`);
+                    row.find('td:eq(2)').html(`
+                        <span class="badge ${studentData.sex === 'Male' ? 'bg-primary' : 'bg-pink'} bg-opacity-10 text-${studentData.sex === 'Male' ? 'primary' : 'pink'}">
+                            ${studentData.sex}
+                        </span>
+                    `);
+                    row.find('td:eq(3)').text(studentData.date_of_birth);
+                    row.find('td:eq(4)').text(studentData.place_of_birth);
+                    row.find('td:eq(5)').html(`<i class="fas fa-phone text-success me-2"></i>${studentData.phone}`);
+                    row.find('td:eq(6)').html(`<span class="badge bg-secondary bg-opacity-10 text-secondary">${studentData.major}</span>`);
+                    
+                    // Update photo
+                    const photoCell = row.find('td:eq(7)');
+                    if (studentData.photo) {
+                        photoCell.html(`
+                            <img src="${studentData.photo}" alt="${studentData.name}" class="student-photo">
+                        `);
+                    } else {
+                        photoCell.html(`
+                            <div class="student-photo d-flex align-items-center justify-content-center">
+                                <i class="fas fa-user text-muted fa-lg"></i>
+                            </div>
+                        `);
+                    }
+                    
+                    // Update button data
+                    row.find('.edit-btn').data('id', studentData.id);
+                    row.find('.delete-btn').data('id', studentData.id).data('name', studentData.name);
+                    
+                    // Move to top with animation
+                    row.fadeOut(300, function() {
+                        $(this).remove();
+                        addStudentRow(studentData);
+                        updateStudentCount($('#studentTableBody tr').not('.empty-state').length);
+                    });
+                }
+            }
+            
+            // Add new student to table (at the top)
+            function addNewStudentToTable(studentData) {
+                // Remove empty state if exists
+                if ($('.empty-state').length) {
+                    $('#studentTableBody').empty();
+                }
+                
+                // Create and add new row at the top
+                addStudentRow(studentData);
+                updateStudentCount($('#studentTableBody tr').not('.empty-state').length);
+            }
+            
+            // Save student to localStorage
+            function saveStudentToLocalStorage(studentData, isEdit) {
+                let localStudents = loadFromLocalStorage();
+                
+                if (isEdit) {
+                    // Update existing student
+                    const index = localStudents.findIndex(s => s.id === studentData.id);
+                    if (index !== -1) {
+                        localStudents[index] = studentData;
+                    } else {
+                        localStudents.push(studentData);
+                    }
+                } else {
+                    // Add new student
+                    localStudents.push(studentData);
+                }
+                
+                saveToLocalStorage(localStudents);
+            }
+            
+            // Edit Student Button Click
+            $(document).on('click', '.edit-btn', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const studentId = $(this).data('id');
+                
+                // Get data from the table row
+                const row = $(this).closest('tr');
+                const id = row.find('td:eq(0) span').text();
+                const name = row.find('td:eq(1) strong').text();
+                const sex = row.find('td:eq(2) span').text();
+                const date_of_birth = row.find('td:eq(3)').text();
+                const place_of_birth = row.find('td:eq(4)').text();
+                const phone = row.find('td:eq(5)').text().replace('<i class="fas fa-phone text-success me-2"></i>', '');
+                const major = row.find('td:eq(6) span').text();
+                const photoImg = row.find('td:eq(7) img');
+                
+                // Store current photo URL
+                if (photoImg.length > 0) {
+                    currentPhotoUrl = photoImg.attr('src');
+                    $('#currentPhoto').val(currentPhotoUrl);
+                    
+                    // Show current photo preview
+                    $('#photoPreview').html(`
+                        <p class="mb-2"><strong>Current Photo:</strong></p>
+                        <img src="${currentPhotoUrl}" alt="${name}" class="student-photo" style="width: 100px; height: 100px;">
+                    `);
+                } else {
+                    currentPhotoUrl = '';
+                    $('#currentPhoto').val('');
+                    $('#photoPreview').empty();
+                }
+                
+                // Populate the form
+                $('#studentId').val(studentId);
+                $('#custom_id').val(id).prop('disabled', true).removeClass('is-invalid is-valid');
+                $('#name').val(name);
+                $('#sex').val(sex);
+                $('#date_of_birth').val(date_of_birth);
+                $('#place_of_birth').val(place_of_birth);
+                $('#phone').val(phone);
+                $('#major').val(major);
+                
+                $('#studentModalLabel').text('Edit Student');
+                $('#saveButtonText').text('Update Student');
+                $('#studentModal').modal('show');
+            });
+            
+            // Delete Student Button Click
+            $(document).on('click', '.delete-btn', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                currentStudentId = $(this).data('id');
+                const studentName = $(this).data('name');
+                
+                $('#deleteStudentName').text(studentName);
+                $('#deleteModal').modal('show');
+            });
+            
+            // Confirm Delete Button Click
+            $('#confirmDeleteBtn').on('click', function() {
+                const deleteBtn = $(this);
+                deleteBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Deleting...');
+                
+                // Remove from localStorage
+                removeStudentFromLocalStorage(currentStudentId);
+                
+                // Remove from table
+                $(`#studentRow_${currentStudentId}`).fadeOut(300, function() {
+                    $(this).remove();
+                    const count = $('#studentTableBody tr').not('.empty-state').length;
+                    updateStudentCount(count);
+                    
+                    // Show empty state if no students left
+                    if (count === 0) {
+                        showEmptyState();
+                    }
+                    
+                    showAlert('success', 'Student deleted successfully!');
+                    $('#deleteModal').modal('hide');
+                    deleteBtn.prop('disabled', false).html('<i class="fas fa-trash-alt me-2"></i>Delete Student');
+                });
+            });
+            
+            // Remove student from localStorage
+            function removeStudentFromLocalStorage(studentId) {
+                let localStudents = loadFromLocalStorage();
+                localStudents = localStudents.filter(s => s.id !== studentId);
+                saveToLocalStorage(localStudents);
+            }
+            
+            // Photo Preview
+            $('#photo').on('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    if (file.size > 2 * 1024 * 1024) {
+                        showAlert('warning', 'File size must be less than 2MB');
+                        $(this).val('');
+                        return;
+                    }
+                    
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        $('#photoPreview').html(`
+                            <p class="mb-2"><strong>Selected Photo Preview:</strong></p>
+                            <img src="${e.target.result}" 
+                                 alt="Preview" 
+                                 class="student-photo" 
+                                 style="width: 120px; height: 120px;">
+                        `);
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Show alert message
+            function showAlert(type, message) {
+                const alertId = 'alert-' + Date.now();
+                let icon = 'info-circle';
+                
+                switch(type) {
+                    case 'success': icon = 'check-circle'; break;
+                    case 'danger': icon = 'exclamation-circle'; break;
+                    case 'warning': icon = 'exclamation-triangle'; break;
+                }
+                
+                const alertHtml = `
+                    <div id="${alertId}" class="alert alert-${type} alert-dismissible fade show" role="alert">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-${icon} fa-lg me-3"></i>
+                            <div>
+                                <strong>${type === 'success' ? 'Success!' : type === 'danger' ? 'Error!' : 'Warning!'}</strong> 
+                                <div>${message}</div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                `;
+                
+                $('.alert-container').append(alertHtml);
+                
+                // Auto remove after 5 seconds
+                setTimeout(() => {
+                    $(`#${alertId}`).alert('close');
+                }, 5000);
+            }
+            
+            // Initialize form validation
+            $('.form-control').on('input', function() {
+                if ($(this).val().trim() !== '') {
+                    $(this).removeClass('is-invalid');
+                }
+            });
+            
+            // Reset form when modal is hidden
+            $('#studentModal').on('hidden.bs.modal', function () {
+                resetForm();
+            });
+        });
+    </script>
+</body>
+</html>
